@@ -7,7 +7,7 @@ Tre pagine di consultazione per il gioco di ruolo Dragonbane, in italiano, insta
 - **schede.html** – Schede dei personaggi.
 
 Le pagine contengono solo riassunti, dati di gioco e numeri di pagina dei manuali: i testi dei libri non sono nel repository.
-Chi ha i manuali può incollarne il testo nelle pagine; resta salvato solo nel suo browser.
+Le note con il testo dei manuali si caricano da un file («Importa le note») e restano solo nel browser di chi le importa.
 
 ## Dove finiscono i dati
 

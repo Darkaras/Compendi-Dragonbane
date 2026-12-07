@@ -104,13 +104,14 @@ nav#lista{position:static;height:auto;max-height:60vh;display:none;border-right:
 body.lista-aperta nav#lista,body.cerca-attiva nav#lista{display:block}
 main{padding:14px 14px 40px}h2.tit{font-size:28px}footer{padding:14px}
 }
-</style></head><body>
+</style><style>.importa,details.modifica{display:none!important}</style>
+</head><body>
 <header><h1>Compendio <b>·</b> Dragonbane</h1>
 <div class="tabs" role="tablist"><button data-t="s">Stirpi</button><button data-t="p">Professioni</button><button data-t="a">Abilità</button><button data-t="c">Capacità eroiche</button><button data-t="i">Magia</button><button data-t="k">Condizioni</button><button data-t="g">Regole</button><button data-t="e">Attrezzatura</button></div>
 <input id="cerca" type="search" placeholder="Cerca in tutto il compendio…" aria-label="Cerca"><button id="tema" type="button">☾</button></header>
 <div class="wrap"><button id="apri-lista" type="button"></button><nav id="lista"></nav><main id="vista"><p>Caricamento…</p></main>
 <footer>
-<p><b>Dragonbane</b> è un gioco di Free League Publishing (Fria Ligan AB), edizione italiana di Need Games. Questo compendio non è ufficiale: contiene solo riassunti scritti da noi, dati di gioco e i numeri di pagina del <em>Manuale Base</em> italiano. Il testo completo lo incolli tu, dalla tua copia del manuale, nelle note di ogni voce: le note restano private.</p>
+<p><b>Dragonbane</b> è un gioco di Free League Publishing (Fria Ligan AB), edizione italiana di Need Games. Questo compendio non è ufficiale: contiene solo riassunti scritti da noi, dati di gioco e i numeri di pagina del <em>Manuale Base</em> italiano. Il testo dei manuali si aggiunge importando un file di note («Importa le note» qui sotto): le note restano in questo dispositivo.</p>
 <details class="importa" id="importa-tutto"><summary>Incolla il manuale intero e riempi tutte le voci</summary>
 <p class="aiuto">Apri il PDF del Manuale Base, premi Ctrl+A (su Mac Cmd+A) e poi Ctrl+C, e incolla qui. La pagina ritrova da sola le voci (stirpi, professioni, abilità, capacità eroiche, incantesimi, trucchetti, regole) e ti mostra un riepilogo prima di salvare. Le note che hai già non vengono toccate, a meno che tu non lo chieda.</p>
 <textarea class="imp-testo" data-ambito="*" placeholder="Incolla qui tutto il manuale…"></textarea>
