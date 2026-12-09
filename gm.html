@@ -96,7 +96,7 @@ footer p{max-width:900px}
 .trk-riga{display:grid;grid-template-columns:minmax(160px,1.3fr) minmax(90px,.8fr) minmax(170px,1.4fr) auto;gap:10px;align-items:center;background:var(--carta);border:1px solid var(--linea);border-radius:8px;padding:8px 12px;margin:6px 0}
 .trk-riga.mostro{border-left:4px solid var(--acc)}.trk-n input[type=text]{width:100%;font-weight:600;border:0;border-bottom:1px dashed var(--linea);background:transparent;padding:3px 0;font-size:16px}
 .trk-n .aiuto{display:inline-flex;gap:4px;align-items:center;margin-right:8px}.trk-pf{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.pfmax{width:52px;padding:2px 4px;border:1px solid var(--linea);border-radius:6px;background:var(--campo);font-size:14px}.trk-scambio{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px dashed var(--acc);border-radius:8px;margin-top:6px}.trk-pf b{font:700 20px Cinzel,serif;min-width:28px;text-align:center}.trk-pf b.ko{color:var(--acc)}.pfn{width:62px;padding:4px;border:1px solid var(--linea);border-radius:6px;background:var(--campo)}
+.pfmax{width:52px;padding:2px 4px;border:1px solid var(--linea);border-radius:6px;background:var(--campo);font-size:14px}.trk-scheda{grid-column:1/-1;border-top:1px dashed var(--linea);padding-top:6px;margin-top:4px}.trk-scheda>summary{cursor:pointer;font-weight:600;color:var(--acc);padding:4px 0}.trk-scheda[open]>summary{margin-bottom:8px}.trk-scheda .fatti{margin:6px 0 10px}.trk-nota>summary{cursor:pointer;color:var(--muted);margin:8px 0}.trk-scambio{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px dashed var(--acc);border-radius:8px;margin-top:6px}.trk-pf b{font:700 20px Cinzel,serif;min-width:28px;text-align:center}.trk-pf b.ko{color:var(--acc)}.pfn{width:62px;padding:4px;border:1px solid var(--linea);border-radius:6px;background:var(--campo)}
 .pfg{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--linea);border-radius:6px;padding:1px 3px}.pfg b{font-size:16px;min-width:20px}
 .trk-att{grid-column:1/-1}.trk-att:empty{display:none}
 .carte{display:flex;gap:4px;flex-wrap:wrap}.carta{width:34px;height:44px;border-radius:6px;border:2px solid var(--acc2);background:var(--nota);font:700 18px Cinzel,serif;cursor:pointer;color:var(--ink)}
@@ -418,6 +418,16 @@ let SCELTA=null;
 function scambi(x){const mia=x.carte[0];const op=[];
   TR.lista.forEach(y=>{if(y===x||y.atteso)return;y.carte.forEach(c=>{if(c>mia&&!y.usate.includes(c))op.push({y,c})})});op.sort((a,b)=>a.c-b.c);
   return `<div class="trk-scambio"><span class="aiuto">${esc(x.nome)} attende: scambia la carta ${mia} con</span> ${op.map(o=>`<button type="button" class="btn pic" data-scambia="${x.id}" data-con="${o.y.id}" data-c="${o.c}">${o.c} ${esc(o.y.nome)}</button>`).join(' ')||'<span class="aiuto">nessuno: non c’è una carta successiva disponibile.</span>'} <button type="button" class="btn pic" data-attendi="${x.id}">Annulla</button></div>`}
+// scheda completa del mostro dentro il tracker, a scomparsa
+function schedaTR(x){const m=TUTTI_MOSTRI.find(y=>y.id===x.mid);if(!m)return '';
+  const best=m.id.startsWith('y-'),link=best?'#e-'+m.id.slice(2):'#b-'+m.id,pag=best?'Bestiario, p. '+m.pag:'Manuale Base, p. '+m.pag;
+  const nota=(m.key&&mem.get(m.key))?`<details class="trk-nota"><summary>Testo del manuale</summary><div class="nota-testo">${esc(mem.get(m.key)).replace(/\n/g,'<br>')}</div></details>`:'';
+  return `<details class="trk-scheda" data-scheda="${x.id}"${x.aperta?' open':''}><summary>📜 Scheda completa · ${esc(m.nome)} <span class="aiuto">${esc(pag)}</span></summary>
+    <div class="fatti"><div><b>Ferocia</b>${esc(m.fer)}</div><div><b>Taglia</b>${esc(m.tag)}</div><div><b>Movimento</b>${esc(m.mov)}</div><div><b>Armatura</b>${esc(m.arm)}</div><div><b>PF</b>${esc(m.pf)}</div>
+    ${(m.tratti||[]).map(t=>`<div class="larga"><b>${esc(t[0])}</b>${esc(t[1])}</div>`).join('')}${m.innata?`<div class="larga"><b>Capacità innata</b>${esc(m.innata)}</div>`:''}</div>
+    ${tab({cols:['D6','Attacco','Effetto (in breve)'],rows:m.att.map((a,i)=>a.length===3?a:[m.d3?['1–2','3–4','5–6'][i]:i+1,a[0],a[1]])})}
+    ${m.png&&m.png.length?tab({cols:PNGCOLS,rows:m.png},'stack'):''}${nota}
+    <p class="aiuto"><a href="${link}">Apri la pagina del mostro</a></p></details>`}
 function vTracker(){
   const ord=[];TR.lista.forEach(x=>x.carte.forEach(c=>ord.push({c,x})));ord.sort((a,b)=>a.c-b.c);
   const riga=x=>{const pf=x.tipo==='g'?x.pfs.map((p,i)=>`<span class="pfg"><button class="btn pic" data-pf="${x.id}" data-i="${i}" data-d="-1">−</button><b>${p}</b><button class="btn pic" data-pf="${x.id}" data-i="${i}" data-d="1">+</button></span>`).join('')+`<span class="aiuto">max <input class="pfmax" type="number" min="1" value="${x.pfmax}" data-pfmax="${x.id}" aria-label="PF massimi"></span>`:`<button class="btn pic" data-pf="${x.id}" data-d="-1">−</button><b class="pfv${x.pf<=0?' ko':''}">${x.pf}</b><span class="aiuto">/ <input class="pfmax" type="number" min="1" value="${x.pfmax}" data-pfmax="${x.id}" aria-label="PF massimi" title="PF massimi: puoi cambiarli"></span><button class="btn pic" data-pf="${x.id}" data-d="1">+</button><input class="pfn" type="number" data-pfset="${x.id}" placeholder="±" aria-label="Danni o cure">`;
@@ -426,7 +436,7 @@ function vTracker(){
       <div class="trk-pf">${pf}</div>
       <div>${x.tipo==='m'?`<button class="btn pic" type="button" data-att="${x.id}">🎲 Attacco</button>`:''}<button class="x" type="button" data-del-tr="${x.id}" aria-label="Togli">×</button></div>
       ${SCELTA===x.id?scambi(x):''}
-      ${x.tipo==='m'?`<div class="trk-att" data-att-out="${x.id}">${x.out||''}</div>`:''}</div>`};
+      ${x.tipo==='m'?`<div class="trk-att" data-att-out="${x.id}">${x.out||''}</div>${schedaTR(x)}`:''}</div>`};
   return `<h2 class="tit">Tracker di combattimento</h2><p class="sottot">Round ${TR.round} · carte iniziativa 1–10, i mostri ne pescano una per punto di Ferocia</p>
   <div class="filtri"><button type="button" class="btn pri" data-az="round">🂠 Nuovo round: distribuisci le carte</button><button type="button" class="btn" data-az="svuota">Svuota</button></div>
   <div class="importa"><div class="filtri">
@@ -617,6 +627,9 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.fisso){const x=TR.lista.find(y=>y.id===t.dataset.fisso);if(x){x.fisso=t.checked;salvaTR()}}
 });
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.pfset){const x=TR.lista.find(y=>y.id===t.dataset.pfset);const v=parseInt(t.value);if(x&&v){x.pf=Math.max(0,Math.min(x.pfmax,x.pf+v));salvaTR();aggiornaTR()}}});
+
+// ricordo se la scheda del mostro nel tracker è aperta
+document.addEventListener('toggle',ev=>{const d=ev.target;if(!d.dataset||!d.dataset.scheda)return;const x=TR.lista.find(y=>y.id===d.dataset.scheda);if(x&&!!x.aperta!==d.open){x.aperta=d.open;salvaTR()}},true);
 
 // ---------- backup ----------
 let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
