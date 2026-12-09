@@ -3,7 +3,8 @@
  "short_name": "Compendi Dragonbane",
  "description": "Compendio dei giocatori, compendio del GM e schede per Dragonbane",
  "lang": "it",
- "start_url": "./",
+ "id": "./",
+ "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
  "background_color": "#16130f",
@@ -20,7 +21,7 @@
    "type": "image/png"
   },
   {
-   "src": "icona-512.png",
+   "src": "icona-maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

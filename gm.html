@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#1d3b2f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icona.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Compendio del GM · Dragonbane</title>
@@ -194,7 +194,7 @@ body.arcano footer{max-width:1120px;margin:0 auto;padding:24px 48px}
 .card-a b{display:block;font-family:'EB Garamond',Georgia,serif!important;font-weight:500;font-size:27px;margin:10px 0 8px;color:var(--ink)}
 .card-a .d{display:block;color:var(--muted);font-size:15px;line-height:1.6}
 .card-a .es{display:block;color:var(--muted);font-size:13px;margin-top:12px;opacity:.85}
-body.arcano #cambia{left:auto;right:16px}body.arcano #cambia nav{left:auto;right:0}
+body.arcano #lato{padding-bottom:84px}
 @media (max-width:860px){
  body.arcano #lato{width:min(320px,86vw);transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px #0008}
  body.arcano.lato-aperto #lato{transform:none}
@@ -720,7 +720,7 @@ mostra();initDB();
   if(b)b.onclick=()=>{const v=R.dataset.stile==='arcano'?'':'arcano';try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}metti(v)};
 })();
 </script><style>
-#cambia{position:fixed;left:16px;bottom:16px;z-index:25;font:15px system-ui,sans-serif}
+#cambia{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99;font:15px system-ui,sans-serif}
 #cambia>button{width:52px;height:52px;border-radius:50%;border:0;background:#9b1c1c;color:#fff;font-size:22px;box-shadow:0 3px 10px #0006;cursor:pointer}
 #cambia nav{position:absolute;left:0;bottom:62px;background:var(--carta);color:var(--ink);border:1px solid var(--linea);border-radius:12px;padding:6px;box-shadow:0 6px 20px #0005;display:none;min-width:240px}
 #cambia.aperto nav{display:block}
@@ -731,11 +731,14 @@ mostra();initDB();
 <div id="cambia" hidden><nav><a href="index.html">📖 Compendio dei giocatori</a><a href="gm.html" aria-current="page">🐉 Compendio del GM</a><a href="schede.html">📜 Schede dei personaggi</a></nav><button type="button" aria-label="Cambia compendio" title="Cambia compendio">⇄</button></div>
 <script>
 (function(){
-  if(window.claude||!/^https?:/.test(location.protocol)&&location.protocol!=='file:')return;
+  // nascosto solo dentro Claude (l'artifact gira in un riquadro); sul sito e nell'app installata c'è sempre
+  let dentro=false;try{dentro=window.self!==window.top}catch(e){dentro=true}
+  if(dentro)return;
   const c=document.getElementById('cambia');c.hidden=false;
   c.querySelector('button').onclick=e=>{e.stopPropagation();c.classList.toggle('aperto')};
   document.addEventListener('click',e=>{if(!c.contains(e.target))c.classList.remove('aperto')});
-  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
 </script>
 </body></html>
