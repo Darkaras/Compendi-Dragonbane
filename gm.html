@@ -36,7 +36,12 @@ nav#lista a{display:block;padding:7px 18px;color:var(--ink);text-decoration:none
 nav#lista a small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
 nav#lista a:hover{background:var(--chip)}nav#lista a.on{border-left-color:var(--acc);background:var(--chip)}
 nav#lista .grp{padding:10px 18px 2px;font:600 12px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-nav#lista .vuoto{padding:10px 18px;color:var(--muted)}nav#lista .trov{font-size:13px;color:var(--acc);display:block}
+nav#lista .vuoto{padding:10px 18px;color:var(--muted)}html:root nav#lista .trov{font:400 13px/1.4 system-ui,sans-serif;color:var(--muted);display:block;font-weight:400;text-transform:none;letter-spacing:0}
+mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:2px;padding:0 1px}
+nav#lista .quanti{padding:8px 18px 2px;font:13px system-ui,sans-serif;color:var(--muted)}
+html:root nav#lista a.sotto{padding:5px 14px 5px 30px;font-size:14px;line-height:1.35;border-bottom:0}
+html:root nav#lista a[hidden]{display:none}
+nav#lista .altre{display:block;margin:2px 0 8px 30px;padding:6px 0;border:0;background:none;color:var(--acc);font:14px system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 main{padding:22px 32px 60px;max-width:1120px}main a,footer a{color:var(--acc)}
 h2.tit{font:700 34px/1.1 Cinzel,serif;margin:0 0 4px;color:var(--acc);text-wrap:balance}
 .sottot{color:var(--muted);margin:0 0 14px}
@@ -254,7 +259,7 @@ let COL=null;const coda={};let attivi=0;const attesa=[];
 function lim(fn){return new Promise((ok,ko)=>{const go=()=>{attivi++;Promise.resolve().then(fn).then(ok,ko).finally(()=>{attivi--;const n=attesa.shift();if(n)n()})};attivi<4?go():attesa.push(go)})}
 function stato(k,t){const s=document.querySelector(`.salvato[data-k="${k}"]`);if(s)s.textContent=t}
 function salvaRemoto(k,v){if(!COL)return;coda[k]=(coda[k]||Promise.resolve()).then(()=>lim(()=>v?COL.doc(k).set({t:v}):COL.doc(k).delete())).then(()=>stato(k,'salvato'),e=>stato(k,'non salvato'))}
-const mem={get:k=>NOTE[k]??null,set(k,v){if(v)NOTE[k]=v;else delete NOTE[k];const ok=loc.set(k,v);if(COL)salvaRemoto(k,v);else stato(k,ok?'salvato in questo browser':'non salvato');},chiavi:()=>Object.keys(NOTE)};
+const mem={get:k=>NOTE[k]??null,set(k,v){if(v)NOTE[k]=v;else delete NOTE[k];const ok=loc.set(k,v);if(COL)salvaRemoto(k,v);else stato(k,ok?'salvato in questo browser':'non salvato');INDICE=null},chiavi:()=>Object.keys(NOTE)};
 function avviso(m){$('#stato').textContent=m}
 function ripulisci(){
   if(mem.get('db-pulizia')==='1')return;let n=0;
@@ -333,22 +338,6 @@ function elenco(t){
   if(t==='a'){const g=[...new Set(D.avv.map(c=>c.gruppo))];return g.map(n=>({id:slug(n),nome:n,meta:D.avv.filter(c=>c.gruppo===n).map(c=>c.nome).join(', '),cerca:D.avv.filter(c=>c.gruppo===n).map(c=>c.nome)}))}
   if(t==='t')return [{id:'tesori',nome:'Tesori',meta:'Tabelle 1 e 2 (D20)',cerca:[...D.t1,...D.t2].map(r=>r[0])},...Object.keys(D.impr).map(k=>({id:slug(k),nome:'Armi improvvisate: '+k.toLowerCase(),meta:'D6',cerca:D.impr[k].map(r=>r[0])}))];
   return [{id:'tracker',nome:'Tracker di combattimento',meta:'Carte iniziativa, Ferocia, PF, attacchi',cerca:[]},{id:'generatori',nome:'Generatori',meta:'PNG, avventura, tesoro, imprevisti',cerca:[]},{id:'dadi',nome:'Dadi',meta:'D4–D20, favore e sciagura',cerca:[]}];
-}
-function lista(){
-  const q=$('#cerca').value.trim().toLowerCase();document.body.classList.toggle('cerca-attiva',!!q);
-  let h='';
-  for(const t of q?Object.keys(NOMI):[scheda]){
-    let hh='';
-    for(const x of elenco(t)){
-      let trov='';
-      if(q){const m=[...new Set(x.cerca.filter(n=>n&&n.toLowerCase().includes(q)))];if(!x.nome.toLowerCase().includes(q)&&!m.length)continue;
-        if(m.length)trov=`<span class="trov">${esc(m.slice(0,3).join(', '))}${m.length>3?'…':''}</span>`}
-      hh+=`<a href="#${t}-${x.id}" class="${t===scheda&&sid===x.id?'on':''}${x.grp?' capg':''}">${esc(x.nome)}<small>${esc(x.meta)}</small>${trov}</a>`;
-    }
-    if(hh)h+=(q?`<div class="grp">${NOMI[t]}</div>`:'')+hh;
-  }
-  $('#lista').innerHTML=h||'<div class="vuoto">Nessun risultato.</div>';
-  const cur=elenco(scheda).find(x=>x.id===sid);$('#apri-lista').textContent=NOMI[scheda]+': '+(cur?cur.nome:'');
 }
 function regoleCarte(C){
   const gr=[];C.forEach(c=>{let g=gr.find(x=>x.n===c.gruppo);if(!g){g={n:c.gruppo,c:[]};gr.push(g)}g.c.push(c)});
@@ -501,15 +490,104 @@ function mostra(){
   $('#vista').innerHTML=vista();lista();
   const cur=elenco(scheda).find(x=>x.id===sid);document.title=(cur?cur.nome+' — ':'')+'Compendio del GM · Dragonbane';window.scrollTo(0,0);
 }
-function ridisegna(){const ap=$$('details[open]').map(d=>d.id).filter(Boolean);const y=scrollY;$('#vista').innerHTML=vista();ap.forEach(id=>{const e=document.getElementById(id);if(e)e.open=true});scrollTo(0,y)}
+function ridisegna(){INDICE=null;const ap=$$('details[open]').map(d=>d.id).filter(Boolean);const y=scrollY;$('#vista').innerHTML=vista();ap.forEach(id=>{const e=document.getElementById(id);if(e)e.open=true});scrollTo(0,y)}
+
+// ---------- ricerca in tutto il testo (riassunti, tabelle e note) ----------
+const piana=t=>String(t).normalize('NFKD').replace(/[\u0300-\u036f\u00ad]/g,'').replace(/[’‘`´]/g,"'").toLowerCase();
+function parole(q){ // «parola parola» = tutte; "frase esatta" tra virgolette
+  const P=[];piana(q).replace(/[“”«»]/g,'"').replace(/"([^"]+)"?|[^\s"]+/g,(m,f)=>{const w=(f||m).replace(/\s+/g,' ').trim();if(w)P.push(w)});
+  const l=P.filter(w=>w.length>1);return l.length?[...new Set(l)]:P}
+const VIA='textarea,select,button,input,.importa,.modifica,.filtri,.etich,.salvato,.badge.man,.badge.nota,.esito-att,.gen-out,thead,.fatti>div:not(.larga)>b';
+function testoDi(el){const c=el.cloneNode(true);c.querySelectorAll(VIA).forEach(x=>x.remove());
+  c.querySelectorAll('small').forEach(x=>{if(/^(Il testo |Le due pagine)/.test(x.textContent.trim()))x.remove()});
+  c.querySelectorAll('td,p,br,small,.stat span,.stat b,.meta,.nome,li,div,b,h3').forEach(x=>x.after(' '));return c.textContent.replace(/\u00ad/g,'').replace(/\s+/g,' ').trim()}
+let INDICE=null;
+function indice(){
+  if(INDICE)return INDICE;const s0=scheda,i0=sid,T=[];
+  const pagina=()=>{const x=document.createElement('template');x.innerHTML='<div>'+vista()+'</div>';return x.content.firstChild};
+  const pezzi=(p,senza)=>{const S=[];
+    p.querySelectorAll('.card').forEach(c=>{if(senza&&senza.has(c.id)){c.remove();return}const n=c.querySelector('.nome');const nn=n?(n.firstChild.textContent||'').trim():'';S.push({id:c.id,nome:nn,x:testoDi(c)});c.remove()});
+    p.querySelectorAll(VIA).forEach(x=>x.remove());p.querySelectorAll('.tit').forEach(x=>x.remove());
+    p.querySelectorAll('tbody tr').forEach(r=>{S.push({x:testoDi(r)});r.remove()});
+    p.querySelectorAll('.sottot').forEach(x=>{x.textContent=x.textContent.replace(/^(Manuale Base|Bestiario), (pp?\. [\d–-]+|capitoli [\d e]+)( e seguenti)?( · )?/,'')});
+    p.querySelectorAll('p,.larga,.fatti>div,h3,.elem').forEach(r=>{const x=testoDi(r);if(x)S.push({x});r.remove()});
+    return S.filter(z=>z.x)};
+  try{for(const t of Object.keys(NOMI)){
+    const E=elenco(t),V=[];scheda=t;
+    const unica=E.length&&(sid='',true)&&(()=>{const p=pagina();return E.every(x=>p.querySelector('#'+CSS.escape(t+'-'+x.id)))?p:null})();
+    if(unica){const ids=new Set(E.map(x=>t+'-'+x.id));
+      E.forEach(x=>V.push({t,x,h:'#'+t+'-'+x.id,S:[{x:testoDi(unica.querySelector('#'+CSS.escape(t+'-'+x.id)))}]}));
+      V.unshift({t,x:{id:'',nome:NOMI[t]+': introduzione',meta:'Come funzionano'},h:'#'+t+'-',S:pezzi(unica,ids)})}
+    else E.forEach(x=>{sid=x.id;let S=[];if(!(t==='x'&&x.id==='tracker')){try{S=pezzi(pagina())}catch(e){}}V.push({t,x,h:'#'+t+'-'+x.id,S})});
+    // le frasi ripetute uguali in molte pagine contano una volta sola
+    const C={};V.forEach(v=>v.S.forEach(z=>{if(!z.id)C[z.x]=(C[z.x]||0)+1}));const visti=new Set();
+    V.forEach(v=>{v.S=v.S.filter(z=>{if(z.id||C[z.x]<4)return true;if(visti.has(z.x))return false;visti.add(z.x);return true});
+      v.S.forEach(z=>z.p=piana(z.x));v.tit=piana(v.x.nome);v.p=[v.tit,piana(v.x.meta||''),piana(v.x.cerca?v.x.cerca.join(' '):''),...v.S.map(z=>z.p)].join('\n')});
+    T.push(...V)}
+  }finally{scheda=s0;sid=i0}
+  return INDICE=T;
+}
+function brano(z,P){ // il pezzo di frase attorno alla prima parola trovata
+  let i=-1;for(const w of P){const j=z.p.indexOf(w);if(j>=0&&(i<0||j<i))i=j}if(i<0)return '';
+  let a=Math.max(0,i-38),b=Math.min(z.x.length,i+75);if(a){const s=z.x.indexOf(' ',a);if(s>0&&s<i)a=s+1}if(b<z.x.length){const s=z.x.lastIndexOf(' ',b);if(s>i)b=s}
+  return (a?'…':'')+segna(z.x.slice(a,b),P)+(b<z.x.length?'…':'')}
+function tratti(t,P){ // posizioni delle parole nel testo originale, senza badare ad accenti e maiuscole
+  let N='';const M=[];for(let i=0;i<t.length;i++){const n=piana(t[i]);for(let k=0;k<n.length;k++)M.push(i);N+=n}
+  const R=[];for(const w of P)for(let j=N.indexOf(w);j>=0;j=N.indexOf(w,j+w.length))R.push([M[j],M[j+w.length-1]+1]);
+  R.sort((a,b)=>a[0]-b[0]);const U=[];for(const r of R){const u=U[U.length-1];if(u&&r[0]<=u[1])u[1]=Math.max(u[1],r[1]);else U.push(r)}return U}
+function segna(t,P){let o='',k=0;for(const [a,b] of tratti(t,P)){o+=esc(t.slice(k,a))+'<mark>'+esc(t.slice(a,b))+'</mark>';k=b}return o+esc(t.slice(k))}
+let ULTIMA=[];const SUB=4;
+function risultati(q){
+  const P=parole(q),I=indice(),solo=P.length===1&&P[0].length<2;ULTIMA=solo?[]:P;
+  const tutte=p=>P.every(w=>p.includes(w)),una=p=>P.some(w=>p.includes(w));
+  let F=I.filter(v=>solo?v.tit.includes(P[0]):tutte(v.p)),ok=tutte,avv='';
+  if(!F.length&&P.length>1){F=I.filter(v=>una(v.p));ok=una;if(F.length)avv='<div class="vuoto">Nessuna voce contiene tutte le parole: queste ne contengono qualcuna.</div>'}
+  if(!F.length)return '<div class="vuoto">Nessun risultato.</div>';
+  let h=avv||`<div class="quanti">${F.length} ${F.length===1?'voce trovata':'voci trovate'}</div>`;
+  for(const t of Object.keys(NOMI)){
+    const L=F.filter(v=>v.t===t);if(!L.length)continue;
+    L.sort((a,b)=>(ok(b.tit)?1:0)-(ok(a.tit)?1:0));
+    h+=`<div class="grp">${esc(NOMI[t])}</div>`+L.map(v=>{
+      const Z=solo?[]:v.S.filter(z=>ok(z.p)),sc=Z.filter(z=>z.id),alt=Z.find(z=>!z.id)||(!sc.length&&!solo?v.S.find(z=>una(z.p)):null);
+      const b=alt&&alt.x!==v.x.nome?brano(alt,P):'';
+      return `<a href="${esc(v.h)}" class="${v.x.id&&t===scheda&&sid===v.x.id?'on':''}${v.x.grp?' capg':''}">${segna(v.x.nome,ULTIMA)}<small>${segna(v.x.meta||'',ULTIMA)}</small>${b?`<span class="trov">${b}</span>`:''}</a>`+
+        sc.map((z,i)=>`<a href="${esc(v.h)}" data-apri="${esc(z.id)}" class="sotto"${i>=SUB?' hidden':''}>${segna(z.nome||'Testo',ULTIMA)}<span class="trov">${brano({x:z.x.slice(z.nome.length),p:piana(z.x.slice(z.nome.length))},P)}</span></a>`).join('')+
+        (sc.length>SUB?`<button type="button" class="altre">Altre ${sc.length-SUB}…</button>`:'')}).join('')}
+  return h;
+}
+function lista(){
+  const q=$('#cerca').value.trim();document.body.classList.toggle('cerca-attiva',!!q);
+  if(q)$('#lista').innerHTML=risultati(q);
+  else $('#lista').innerHTML=elenco(scheda).map(x=>`<a href="#${scheda}-${x.id}" class="${sid===x.id?'on':''}${x.grp?' capg':''}">${esc(x.nome)}<small>${esc(x.meta)}</small></a>`).join('');
+  const cur=elenco(scheda).find(x=>x.id===sid);$('#apri-lista').textContent=NOMI[scheda]+': '+(cur?cur.nome:'');
+}
+// aprendo un risultato: apre la voce giusta, evidenzia le parole e ci va
+function evidenzia(P,id){
+  const v=$('#vista'),W=document.createTreeWalker(v,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('textarea,select,button,.importa,.modifica,.etich,.badge.man')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),L=[];
+  while(W.nextNode())L.push(W.currentNode);
+  for(const n of L){if(!tratti(n.data,P).length)continue;const s=document.createElement('span');s.innerHTML=segna(n.data,P);n.replaceWith(...s.childNodes)}
+  const d=id&&document.getElementById(id);let m=null;
+  if(d){d.open=true;m=d.querySelector('.corpo mark')||d.querySelector('mark')||d}
+  else{m=v.querySelector('mark');const c=m&&m.closest('details.card');if(c)c.open=true}
+  if(m)m.scrollIntoView({block:'center'});
+}
+let VAI=null;
+document.addEventListener('click',e=>{
+  const al=e.target.closest('#lista .altre');if(al){let p=al.previousElementSibling;while(p&&p.classList.contains('sotto')){p.hidden=false;p=p.previousElementSibling}al.remove();return}
+  const a=e.target.closest('#lista a');if(!a||!ULTIMA.length||!a.querySelector('mark,.trov'))return;
+  e.preventDefault();const h=a.getAttribute('href');VAI={P:ULTIMA,id:a.dataset.apri||h.slice(1)};
+  if(location.hash===h){mostra();vai()}else location.hash=h;
+});
+function vai(){if(!VAI)return;const v=VAI;VAI=null;requestAnimationFrame(()=>evidenzia(v.P,document.getElementById(v.id)?v.id:''))}
+
 // ---------- filtri ----------
 function filtraCarte(){
-  const q=($('#vista .filtro[data-cards]')||{}).value?.trim().toLowerCase()||'';
+  const q=parole(($('#vista .filtro[data-cards]')||{}).value||'');
   const at=($('.fattr')||{}).value||'',fc=($('.fce')||{}).value||'',fg=($('.fgrado')||{}).value||'';
   let n=0;
   $$('#vista .voci>.card, #vista h3+.card, #vista .card').forEach(c=>{
     if(!c.parentElement.closest('#vista'))return;
-    let ok=!q||c.querySelector('summary').textContent.toLowerCase().includes(q);
+    let ok=true;if(q.length){const x=piana(testoDi(c));ok=q.every(w=>x.includes(w))}
     if(at&&c.dataset.attr&&c.dataset.attr!==at)ok=false;
     if(fg&&c.dataset.grado&&c.dataset.grado!==fg)ok=false;
     if(fc&&c.dataset.req!=null){const r=c.dataset.req,p=c.dataset.pv;if(fc==='libero'&&r!=='—')ok=false;if(fc==='armi'&&!/arm/i.test(r))ok=false;if(fc==='gratis'&&p!=='—')ok=false}
@@ -536,11 +614,13 @@ D.best.cap.forEach(cp=>{NOMEK[cp.key]=['Bestiario','Capitolo: '+cp.nome];cp.crea
 const STOP=/\n\s*(?:D(?:4|6|8|10|12|20)\s+(?:NOME|SOPRANNOME|ATTREZZATURA|STIRPE|PROFESSIONE)\b|CAPACITÀ:\s*[A-ZÀ-Ý]|“)/;
 const STOP_DESCR=/\n\s*(?:✦|D\d+\s*\n)/;
 function taglia(k,t){
-  let m=t.slice(1).match(STOP);if(m)t=t.slice(0,m.index+1);
+  if(k.startsWith('db-nota-y-'))return t; // Bestiario: le citazioni e le capacità fanno parte del testo
+  let m,da=1;while((m=t.slice(da).match(STOP))){const fin=da+m.index;if(/^\s*“/.test(m[0])&&!/[.!?:»”)]\s*$/.test(t.slice(0,fin))){da=fin+m[0].length;continue}t=t.slice(0,fin);break}
   if(/^db-nota-[sp]-[a-z]+$/.test(k)){m=t.slice(1).match(STOP_DESCR);if(m)t=t.slice(0,m.index+1)}
   return t;
 }
 function pulisciNota(k,t){
+  if(k.startsWith('db-nota-y-')){let a;t=t.trim();do{a=t;t=t.replace(/(?:^|\s+)(?:[“✦]|CAPITOLO \d+(?: –)?|[A-ZÀ-Ý][A-ZÀ-Ý’' -]{2,40})$/,'').trim()}while(t!==a&&t);return t||a}
   let p=t.split(/\n\s*\n/);
   const i=p.findIndex((x,j)=>j>0&&/^(?:D(?:4|6|8|10|12|20)\s+(?:NOME|SOPRANNOME|ATTREZZATURA)\b|.*\bCAPACITÀ:\s*[A-ZÀ-Ý]{3})/.test(x));
   if(i>0)p=p.slice(0,i);
@@ -603,11 +683,11 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.classList.contains('imp-sost')){const b=e.target.closest('.importa');const s=e.target.checked;b.querySelectorAll('.imp-esito input[data-i]').forEach(c=>{const x=IMP[+c.dataset.i];if(mem.get(x.k))c.checked=s})}
   if(e.target.matches('.fattr,.fce,.fgrado'))filtraCarte()});
-let timer;
+let timer,tcerca;
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.id==='cerca'){lista();return}
-  if(t.classList.contains('filtro')){if(t.dataset.cards){filtraCarte();return}const q=t.value.trim().toLowerCase();$$('#vista table.eq tbody tr').forEach(r=>r.hidden=!!q&&!r.dataset.n.includes(q));return}
+  if(t.id==='cerca'){clearTimeout(tcerca);tcerca=setTimeout(lista,t.value.trim()?130:0);return}
+  if(t.classList.contains('filtro')){if(t.dataset.cards){filtraCarte();return}const q=parole(t.value);$$('#vista table.eq tbody tr').forEach(r=>{const x=piana(r.dataset.n);r.hidden=!q.every(w=>x.includes(w))});return}
   const k=t.dataset&&t.dataset.k;if(!k)return;
   const box=document.querySelector(`.nota-testo[data-v="${k}"]`);if(box){box.innerHTML=t.value?fmt(t.value):'';box.hidden=!t.value}
   stato(k,'…');clearTimeout(timer);timer=setTimeout(()=>mem.set(k,t.value.trim()?t.value:''),600);
@@ -661,7 +741,7 @@ $('#esporta').onclick=async()=>{const o={formato:'compendio-gm-dragonbane-backup
   setTimeout(()=>{if(!DL)modale('Se il file non si è scaricato, copia questo testo e salvalo in un file .json (contiene il testo del manuale: tienilo privato).',dati)},400)};
 $('#importa').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);const n=o.note||o;let c=0;Object.entries(n).forEach(([k,v])=>{if(k.startsWith('db-nota-')&&typeof v==='string'){mem.set(k,v);c++}});ridisegna();avviso('Importate '+c+' note.')}catch(_){avviso('Il file non è un backup valido.')}})};
-window.addEventListener('hashchange',mostra);
+window.addEventListener('hashchange',mostra);window.addEventListener('hashchange',vai);
 mostra();initDB();
 }
 </script><script>
